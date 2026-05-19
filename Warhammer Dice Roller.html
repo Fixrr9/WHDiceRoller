@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warhammer Dice Roller</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a10;
+  --bg-panel: #12121a;
+  --bg-card: #18182200;
+  --gold: #c8a050;
+  --gold-dim: #7a6030;
+  --text: #c8c8d8;
+  --dim: #6868888;
+  --red: #c42020;
+  --green: #2a9a2a;
+  --die-bg: #1a1a26;
+  --die-border: #363654;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(139,20,20,.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 90%, rgba(100,60,10,.06) 0%, transparent 50%);
+}
+
+/* ─── Header ──────────────────────────────────── */
+header {
+  text-align: center;
+  padding: 1.8rem 1rem 1.4rem;
+  border-bottom: 2px solid var(--gold-dim);
+  position: relative;
+}
+header::before, header::after {
+  content: '✦';
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  color: var(--gold-dim);
+  font-size: 1.2rem;
+}
+header::before { left: 1.5rem; }
+header::after  { right: 1.5rem; }
+h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  text-shadow: 0 0 24px rgba(200,160,80,.35);
+}
+.subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: .72rem;
+  color: #6868a0;
+  letter-spacing: .3em;
+  margin-top: .3rem;
+  text-transform: uppercase;
+}
+
+/* ─── Layout ──────────────────────────────────── */
+main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 1.8rem 1rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.6rem;
+}
+@media (max-width: 740px) { main { grid-template-columns: 1fr; } }
+
+/* ─── Panels ──────────────────────────────────── */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.panel-header {
+  padding: .9rem 1.4rem;
+  border-bottom: 1px solid rgba(120,90,20,.3);
+  background: rgba(120,90,20,.05);
+}
+.panel-title {
+  font-family: 'Cinzel', serif;
+  font-size: .85rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+.panel-body { padding: 1.3rem; }
+
+/* ─── Forms ───────────────────────────────────── */
+.form-group { margin-bottom: .9rem; }
+label {
+  display: block;
+  font-size: .7rem;
+  color: #787898;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: .3rem;
+}
+input[type=number], select {
+  width: 100%;
+  background: #0e0e16;
+  border: 1px solid rgba(120,90,20,.45);
+  border-radius: 3px;
+  color: var(--text);
+  padding: .45rem .65rem;
+  font-size: .85rem;
+  font-family: 'Open Sans', sans-serif;
+  outline: none;
+  transition: border-color .18s;
+}
+input[type=number]:focus, select:focus { border-color: var(--gold); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .7rem; }
+.row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: .7rem; }
+.row5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: .7rem; }
+.row6 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; gap: .7rem; }
+.check-row {
+  display: flex; flex-wrap: wrap;
+  gap: .3rem 1.2rem;
+  margin-bottom: .6rem;
+  font-size: .76rem;
+  color: #787898;
+}
+.check-row label { display: flex; align-items: center; gap: .35rem; text-transform: none; letter-spacing: 0; margin: 0; font-size: .76rem; }
+.check-row input[type=checkbox] { accent-color: var(--gold); width: 13px; height: 13px; }
+
+/* ─── Buttons ─────────────────────────────────── */
+.btn {
+  width: 100%;
+  padding: .7rem 1.2rem;
+  margin-top: .9rem;
+  background: linear-gradient(180deg, #7a6020 0%, #4a3a10 100%);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-size: .82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  cursor: pointer;
+  transition: background .18s, box-shadow .18s;
+}
+.btn:hover { background: linear-gradient(180deg, #9a7828 0%, #5a4818 100%); box-shadow: 0 0 12px rgba(200,160,80,.25); }
+.btn:active { transform: scale(.98); }
+
+/* ─── Dice ────────────────────────────────────── */
+.dice-tray {
+  display: flex; flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px;
+  margin-top: .7rem;
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(54,54,84,.6);
+  border-radius: 4px;
+  min-height: 66px;
+  max-height: 168px;
+  overflow-y: auto;
+}
+.empty-msg {
+  color: #585878; font-size: .75rem;
+  align-self: center; padding: .2rem .4rem;
+}
+.die {
+  width: 46px; height: 46px;
+  background: var(--die-bg);
+  border: 2px solid var(--die-border);
+  border-radius: 7px;
+  display: grid;
+  grid-template-areas:
+    "tl tm tr"
+    "ml mm mr"
+    "bl bm br";
+  grid-template-columns: repeat(3,1fr);
+  grid-template-rows: repeat(3,1fr);
+  padding: 5px; gap: 2px;
+}
+.die.crit  { border-color: #c8a050; box-shadow: 0 0 8px rgba(200,160,80,.5);  background: #1a180a; }
+.die.sustained  { border-color: #D7942D; box-shadow: 0 0 8px rgba(200,160,80,.5);  background: #977720; }
+.die.mortal  { border-color: #702963; box-shadow: 0 0 6px rgba(196,32,32,.4);   background: #301934; }
+.die.fail  { border-color: #c42020; box-shadow: 0 0 6px rgba(196,32,32,.4);   background: #190808; }
+.die.hit   { border-color: #2a9a2a; box-shadow: 0 0 5px rgba(42,154,42,.3);   background: #081508; }
+.die.rerolled   { border-color: #3399FF; box-shadow: 0 0 5px rgba(42,154,42,.3);   }
+.pip { border-radius: 50%; background: #d0c090; }
+.die.crit .pip { background: #c8a050; }
+.die.sustained .pip { background: #D7AA2D; }
+.die.mortal .pip { background: #AA336A; }
+.die.fail .pip { background: #c42020; }
+.die.hit  .pip { background: #2aaa2a; }
+.pip-tl{grid-area:tl} .pip-tm{grid-area:tm} .pip-tr{grid-area:tr}
+.pip-ml{grid-area:ml} .pip-mm{grid-area:mm} .pip-mr{grid-area:mr}
+.pip-bl{grid-area:bl} .pip-bm{grid-area:bm} .pip-br{grid-area:br}
+.num-badge {
+  width: 46px; height: 46px;
+  background: var(--die-bg);
+  border: 2px solid var(--die-border);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: #e06060;
+}
+
+@keyframes roll {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(-14deg) scale(.92); }
+  55%  { transform: rotate(10deg) scale(1.08); }
+  80%  { transform: rotate(-5deg) scale(.97); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.die.rolling { animation: roll .38s ease-out; }
+
+/* ─── Legend ──────────────────────────────────── */
+.legend {
+  display: flex; gap: .9rem; flex-wrap: wrap;
+  font-size: .68rem; color: #686888;
+  margin-top: .4rem;
+}
+.legend span { display: flex; align-items: center; gap: .3rem; }
+.leg-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px; border: 2px solid;
+  flex-shrink: 0;
+}
+
+/* ─── Stats row ───────────────────────────────── */
+.stat-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .4rem 0;
+  border-bottom: 1px solid rgba(54,54,84,.35);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-label { font-size: .72rem; color: #686888; text-transform: uppercase; letter-spacing: .08em; }
+.stat-val { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); font-weight: 700; }
+.stat-val.big { font-size: 1.7rem; }
+
+/* ─── Combat phases ───────────────────────────── */
+.phase {
+  margin-top: 1rem;
+  padding: .9rem 1rem;
+  background: rgba(0,0,0,.22);
+  border: 1px solid rgba(54,54,84,.5);
+  border-radius: 4px;
+}
+.phase-title {
+  font-family: 'Cinzel', serif;
+  font-size: .75rem; color: var(--gold);
+  text-transform: uppercase; letter-spacing: .14em;
+  padding-bottom: .45rem;
+  border-bottom: 1px solid rgba(120,90,20,.3);
+  margin-bottom: .5rem;
+}
+.phase-info { font-size: .72rem; color: #686888; margin-bottom: .5rem; }
+
+.dmg-total {
+  text-align: center;
+  margin-top: 1.2rem;
+  padding: 1rem;
+  background: rgba(139,20,20,.1);
+  border: 1px solid rgba(139,20,20,.4);
+  border-radius: 4px;
+}
+.dmg-num {
+  font-family: 'Cinzel', serif;
+  font-size: 3rem; font-weight: 900;
+  color: var(--red);
+  text-shadow: 0 0 20px rgba(196,32,32,.5);
+  line-height: 1;
+}
+.dmg-label { font-size: .7rem; color: #686888; text-transform: uppercase; letter-spacing: .2em; margin-top: .2rem; }
+
+.divider { border: none; border-top: 1px solid rgba(120,90,20,.25); margin: .8rem 0; }
+.hidden { display: none; }
+</style>
+</head>
+<body onload="loadOptions()">
+
+<header>
+  <h1>Warhammer</h1>
+  <p class="subtitle">Dice Roller &amp; Combat Calculator</p>
+</header>
+
+<main>
+  <!-- ══ Combat Calculator ════════════════════════ -->
+  <div class="panel">
+    <div class="panel-header"><h2 class="panel-title">Combat Calculator Mode</h2>
+		  <select id="cMode" onchange="loadOptions()">
+			<option value="40k" selected>Warhammer 40,000</option>
+			<option value="AOS">Warhammer: Age of Sigmar</option>
+		  </select>
+	</div>
+    
+	<div class="panel-body">
+		<div id="cOptions"></div>
+		<button class="btn" onclick="runCombat()">&#9876; Calculate Combat</button>
+		<div id="cResults" class="hidden"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Pip layout for D6 faces ─────────────────────────────────────────────────
+const PIPS = {
+  1: ['mm'],
+  2: ['tr','bl'],
+  3: ['tr','mm','bl'],
+  4: ['tl','tr','bl','br'],
+  5: ['tl','tr','mm','bl','br'],
+  6: ['tl','tr','ml','mr','bl','br'],
+  7: ['mm','tl','tr','ml','mr','bl','br']
+};
+const ALL = ['tl','tm','tr','ml','mm','mr','bl','bm','br'];
+
+
+
+function loadOptions(){
+	const isAOS = document.getElementById('cMode').value == "AOS" ? true : false;
+	
+	const cRes = document.getElementById('cResults');
+	cRes.classList.add('hidden');
+	
+	let optionsHtml = `
+	<div class="row6">
+        <div class="form-group">
+          <label>Attacks (A)</label>
+          <input type="number" id="cA" value="6" min="1" max="200">
+        </div>
+        <div class="form-group">
+          <label>${isAOS?'Hit (H)':'WS / BS'}</label>
+          <select id="cWS">
+            <option value="2">2+</option>
+            <option value="3" selected>3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+            <option value="6">6+</option>
+          </select>
+        </div>
+		<div class="form-group">
+          <label>${isAOS?'Wound (W)':'Strength (S)'}</label>
+		  ${isAOS?`
+		  <select id="cS">
+            <option value="2">2+</option>
+            <option value="3" selected>3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+            <option value="6">6+</option>
+          </select>`:
+		  '<input type="number" id="cS" value="4" min="1" max="24">'}          
+        </div>
+        <div class="form-group">
+          <label>${isAOS?'Rend (R)':'AP'}</label>
+          <select id="cAP">
+            <option value="0">0</option>
+            <option value="1">${isAOS?'':'-'}1</option>
+            <option value="2">${isAOS?'':'-'}2</option>
+            <option value="3">${isAOS?'':'-'}3</option>
+            <option value="4">${isAOS?'':'-'}4</option>
+            <option value="5">${isAOS?'':'-'}5</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Damage (D)</label>
+          <select id="cD">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="d3">D3</option>
+            <option value="d6">D6</option>
+            <option value="2d6">2D6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>+extra Damage</label>
+          <select id="cDX">
+		    <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+	</div>
+	  <div class="${isAOS?'row5':'row6'}">
+		<div class="form-group">
+          <label>${isAOS?'Crit (2 Hits)':'Sustained Hits'}</label>
+          <select id="cSustained">
+            <option value="0" selected>-</option>
+			${isAOS?`
+			<option value="1">Yes</option>
+			`:`
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+			<option value="4">4</option>`}
+          </select>
+        </div>
+		<div class="form-group">
+          <label>${isAOS?'Crit (Auto-Wound)':'Lethal Hits'}</label>
+          <select id="cLethal">
+            <option value="N" selected>-</option>
+            <option value="Y">Yes</option>
+          </select>
+        </div>
+		<div class="form-group">
+          <label>${isAOS?'Crit (Mortal)':'Devastating Wounds'}</label>
+          <select id="cDevWounds">
+            <option value="N" selected>-</option>
+            <option value="Y">Yes</option>
+          </select>
+        </div>
+		${isAOS?'':`
+		<div class="form-group">
+          <label>Anti-[X]</label>
+          <select id="cAnti">
+            <option value="99" selected>-</option>
+            <option value="6">6+</option>
+            <option value="5">5+</option>
+            <option value="4">4+</option>
+			<option value="3">3+</option>
+			<option value="2">2+</option>
+          </select>
+        </div>`}
+		<div class="form-group">
+          <label>ReRoll Hits</label>
+          <select id="cRRHit">
+            <option value="0" selected>-</option>
+            <option value="1">1's only</option>
+            <option value="2">all</option>
+          </select>
+        </div>
+		<div class="form-group">
+          <label>ReRoll Wounds</label>
+          <select id="cRRWound">
+            <option value="0" selected>-</option>
+            <option value="1">1's only</option>
+            <option value="2">all</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row${isAOS?'2':'4'}">
+        ${isAOS?'':`
+		<div class="form-group">
+          <label>Toughness (T)</label>
+          <input type="number" id="cT" value="4" min="1" max="16">
+        </div>`}
+        <div class="form-group">
+          <label>${isAOS?'':'Armor '}Save</label>
+          <select id="cSave">
+            <option value="2">2+</option>
+            <option value="3" selected>3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+            <option value="6">6+</option>
+            <option value="7">No Save</option>
+          </select>
+        </div>
+		${isAOS?'':`
+		<div class="form-group">
+          <label>Invulnerable Save</label>
+          <select id="cInvuln">
+            <option value="0">-</option>
+            <option value="4">4++</option>
+            <option value="5">5++</option>
+            <option value="6">6++</option>
+          </select>
+        </div>`}
+        <div class="form-group">
+          <label>${isAOS?'Ward':'Feel No Pain'}</label>
+          <select id="cFNP">
+            <option value="0">-</option>
+			<option value="3">3+${isAOS?'':'++'}</option>
+            <option value="4">4+${isAOS?'':'++'}</option>
+            <option value="5">5+${isAOS?'':'++'}</option>
+            <option value="6">6+${isAOS?'':'++'}</option>
+          </select>
+        </div>
+      </div>
+	`
+	
+	const out = document.getElementById('cOptions');
+	out.innerHTML = optionsHtml;
+	out.classList.remove('hidden');
+	out.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function die(val, cls='') {
+  const on = PIPS[val] || [];
+  return `<div class="die ${cls}">${ALL.map(p=>`<span class="pip pip-${p}" style="visibility:${on.includes(p)?'visible':'hidden'}"></span>`).join('')}</div>`;
+}
+
+function badge(val) {
+  return `<div class="num-badge">${val}</div>`;
+}
+
+function d6() { return Math.floor(Math.random()*6)+1 }
+function rollDmg(t) {
+  if(t =='2d6') return d6()+d6();
+  if(t =='d3' || t == 'd6') return d6();
+  return parseInt(t);
+}
+
+function woundNeeded(s,t) {
+  if(s >= t*2) return 2;
+  if(s > t)    return 3;
+  if(s === t)  return 4;
+  if(t >= s*2) return 6;
+  return 5;
+}
+
+// ── Combat Calculator ───────────────────────────────────────────────────────
+function runCombat() {
+  const isAOS 		= document.getElementById('cMode').value == "AOS" ? true : false;
+	
+  const A          = Math.min(50, Math.max(1, parseInt(document.getElementById('cA').value)||6));
+  const ws         = parseInt(document.getElementById('cWS').value);
+  const S          = parseInt(document.getElementById('cS').value);
+  const AP         = parseInt(document.getElementById('cAP').value);
+  const dmg        = document.getElementById('cD').value;
+  const dmgX       = parseInt(document.getElementById('cDX').value);
+  const T 		   = isAOS ? 0 : parseInt(document.getElementById('cT').value);
+  const armor      = parseInt(document.getElementById('cSave').value);
+  const invuln     = isAOS ? 0 : parseInt(document.getElementById('cInvuln').value);
+  const fnp        = parseInt(document.getElementById('cFNP').value);
+  
+  const sustained  = document.getElementById('cSustained').value;
+  const lethal     = document.getElementById('cLethal').value == "Y" ? true : false;
+  
+  const anti 	   = isAOS ? 99 : document.getElementById('cAnti').value;
+  const devWounds  = document.getElementById('cDevWounds').value == "Y" ? true : false;
+  const rrHit      = parseInt(document.getElementById('cRRHit').value);
+  const rrWound    = parseInt(document.getElementById('cRRWound').value);
+
+  // ── I. Hit Phase ───────────────────────────────────────────────────────
+  const hitRolls = [];
+  const hitReRolls = [];
+  let devWoundCount = 0;
+  
+  for(let i=0;i<A;i++) {
+    let r=d6(); 
+	if((rrHit===1&&r===1) || (rrHit===2&&r<ws)) {
+		hitReRolls.push(r);
+		r=d6();
+	}
+    hitRolls.push(r);
+  }
+  
+  // Sustained Hits: each unmodified 6 generates X bonus attack die
+  if(sustained>0) {
+    let bonus = hitRolls.filter(r=>r===6).length;
+	bonus *= sustained;
+    for(let i=0;i<bonus;i++) hitRolls.push(7);
+  }
+  
+  hitRolls.sort();
+  const hitData = hitRolls.map(r=>({
+    roll: r,
+    hit:  r!==1 && r>=ws,
+	sustained: r===7,
+    lethal: lethal && r===6 && (isAOS && !devWounds || !isAOS),
+	mortal: isAOS && devWounds && r===6
+  }));
+  const totalHits    = hitData.filter(h=>h.hit).length;
+  const lethalCount  = hitData.filter(h=>h.lethal).length;
+  const sustainCount = hitData.filter(h=>h.sustained).length;
+  const mortalCount  = hitData.filter(h=>h.mortal).length;
+  const toWound      = totalHits - lethalCount - mortalCount;  // hits that go to wound roll
+
+  // ── II. Wound Phase ────────────────────────────────────────────────────
+  const wt = isAOS ? S : woundNeeded(S,T);
+  const woundRolls = [];
+  const woundReRolls = [];
+  for(let i=0;i<toWound;i++) {
+    let r=d6(); 
+	if((rrWound===1&&r===1)||(rrWound===2&&r<wt)) {
+		woundReRolls.push(r);
+		r=d6();
+	}
+    woundRolls.push(r);
+  }
+  woundRolls.sort();
+  
+  let normalWounds  = 0;
+  woundRolls.forEach(r=>{
+    if(r===1) return;
+    if(r>=wt || r>= anti) {
+      if(!isAOS && devWounds && (r===6 || r>=anti)) devWoundCount++;
+      else normalWounds++;
+    }
+  });
+  const totalWounds = normalWounds + lethalCount + devWoundCount;
+
+  // ── III. Save Phase ────────────────────────────────────────────────────
+  // Devastating wounds bypass saves entirely
+  const woundsToSave = totalWounds - devWoundCount - mortalCount;
+  let saveTarget = armor + AP;
+  if(invuln>0 && invuln < saveTarget) saveTarget = invuln;
+  saveTarget = Math.min(saveTarget,7);
+
+  const saveRolls = [];
+  if(saveTarget<=6 && woundsToSave>0) {
+    for(let i=0;i<woundsToSave;i++) saveRolls.push(d6());
+  }
+  saveRolls.sort();
+  const saved         = saveRolls.filter(r=>r>=saveTarget).length;
+  const unsavedNormal = woundsToSave - saved;
+  var unsaved       = unsavedNormal + devWoundCount + mortalCount;
+
+ // ── III.5. Damage ──────────────────────────────────────────────────────────
+  const dmgRolls = [];
+  const isDiceD = ['d3','d6','2d6'].includes(dmg);
+  const numUnsaved = unsaved;
+  
+  for(let i=0;i<numUnsaved;i++) {
+    const d = rollDmg(dmg);
+    dmgRolls.push(d);
+	
+    unsaved += (dmg == "d3" ? Math.ceil(d/2) : d) + dmgX -1;
+  }
+  dmgRolls.sort();
+
+  // ── IV. Feel No Pain ───────────────────────────────────────────────────
+  const fnpRolls = [];
+  if(fnp>0 && unsaved>0) for(let i=0;i<unsaved;i++) fnpRolls.push(d6());
+  const fnpSaved = fnpRolls.filter(r=>r>=fnp).length;
+  const total = unsaved - fnpSaved;
+  fnpRolls.sort();
+
+ 
+
+  // ── Render ─────────────────────────────────────────────────────────────
+  const apLabel    = AP===0 ? (isAOS?'No rend':'AP0') : (isAOS?`rend ${AP}`:`AP-${AP}`);
+  const modSave    = armor + AP;
+  let saveDesc;
+  if(armor===7 && invuln===0) {
+    saveDesc = `No ${isAOS?'wound':'armor'} save`;
+  } else if(armor===7) {
+    saveDesc = `No armor save — using ${invuln}++ invuln`;
+  } else {
+    saveDesc = `${isAOS?'Wound':'Armor'} save on ${armor}+ , ${apLabel} → modified ${modSave}+`;
+    if(invuln>0) saveDesc += ` | ${invuln}++ invuln`;
+    saveDesc += saveTarget<=6 ? ` → effective ${saveTarget}+` : ` → no save possible`;
+  }
+
+  let html = '';
+
+  // Phase I: Hits
+  html += `<div class="phase">
+    <div class="phase-title">I. Hit Phase </div>
+    <div class="phase-info">${isAOS? 'Hit on ':'WS/BS '}${ws}+
+		${lethal?(isAOS?' | Crit (Auto-Wound) active':' | Lethal Hits active'):''}
+		${devWounds && isAOS ?' | Crit (Mortal) active':''}
+		${sustained>0?(isAOS?' | Crit (2-hits) active':` | Sustained Hits ${sustained} active`):''}
+	</div>
+	${hitReRolls.length>0? `<div class="dice-tray">${hitReRolls.map(h=>die(h, 'rerolled')).join('')}</div>
+	<div class="stat-row" style="margin-top:.5rem">
+	<span class="stat-label">Rerolls</span><span class="stat-val">${hitReRolls.length}</span></div>` : ''}	
+    <div class="dice-tray">${hitData.map(h=>die(h.roll, h.mortal?'mortal':h.sustained?'sustained':h.roll===1?'fail':(h.lethal || h.roll===6 && sustained > 0)?'crit':h.hit?'hit':'')).join('')}</div>
+    <div class="stat-row" style="margin-top:.5rem">
+      <span class="stat-label">Hits</span>
+      <span class="stat-val">
+	  ${mortalCount?` <small style="font-size:.7em;color:#686888">(${mortalCount} Mortal)</small>`:''}
+	  ${lethalCount?` <small style="font-size:.7em;color:#686888">(${lethalCount} lethal)</small>`:''}
+	  ${sustainCount?` <small style="font-size:.7em;color:#686888">(${sustainCount} sustained)</small>`:''}
+	  ${totalHits}
+	  </span>
+    </div>
+  </div>`;
+
+  // Phase II: Wounds
+  html += `<div class="phase">
+    <div class="phase-title">II. Wound Phase</div>
+    <div class="phase-info">
+		${isAOS?`Wound on ${wt}+`:`S${S} vs T${T} → ${wt}+`}
+		${lethalCount?` | ${lethalCount} auto-wound(s) from ${isAOS?'Crit (Auto-Wound)':'Lethal Hits'}`:''}
+		${anti<99?` | Anti ${anti}+`:''}
+		${devWounds&&!isAOS?' | Devastating Wounds active':''}
+	</div>
+    ${woundReRolls.length>0 ? `<div class="dice-tray">${woundReRolls.map(r=>die(r,'rerolled')).join('')}</div>
+	<div class="stat-row" style="margin-top:.5rem">
+	<span class="stat-label">Rerolls</span><span class="stat-val">${woundReRolls.length}</span></div>`: '' }
+	${woundRolls.length>0 ? `<div class="dice-tray">${woundRolls.map(r=>die(r, r===1?'fail':(devWounds&&(r===6 || r>=anti))?'crit':(r>=wt || r>= anti)?'hit':'')).join('')}</div>` : ''}
+    <div class="stat-row" style="margin-top:.5rem">
+      <span class="stat-label">Wounds</span>
+      <span class="stat-val">
+		${devWoundCount?` <small style="font-size:.7em;color:#686888">(${devWoundCount} dev.)</small>`:''}
+		${totalWounds}
+	</span>
+    </div>
+  </div>`;
+
+  // Phase III: Saves
+  html += `<div class="phase">
+    <div class="phase-title">III. Save Phase</div>
+    <div class="phase-info">${saveDesc}${devWoundCount?` | ${devWoundCount} dev. wound(s) bypass saves`:''}</div>
+    ${saveRolls.length>0 ? `<div class="dice-tray">${saveRolls.map(r=>die(r, r>=saveTarget?'hit':'fail')).join('')}</div>` : ''}
+    <div class="stat-row" style="margin-top:.5rem">
+      <span class="stat-label">Unsaved Wounds</span>
+      <span class="stat-val">${unsaved}</span>
+    </div>
+  </div>`;
+
+  // Phase IV: Damage 
+  if(isDiceD && dmgRolls.length>0) {
+    const dmgLabel = dmg.toString().concat(dmgX > 0 ? "+"+dmgX : "");
+    html += `<div class="phase">
+      <div class="phase-title">* Damage Rolls (${dmgLabel} each)</div>
+	  <div class="phase-info">${unsavedNormal} unsaved wounds ${mortalCount &&isAOS?` | ${mortalCount} mortals(s) bypass saves`: (!isAOS && devWoundCount?` | ${devWoundCount} dev. wound(s) bypass saves`:'')} </div>
+      <div class="dice-tray">${dmgRolls.map(r=>r<=6?die(r,''):badge(r)).join('')}</div>
+    </div>`;
+  }
+
+  // Phase IV: FNP (only if configured)
+  if(fnp>0) {
+    html += `<div class="phase">
+      <div class="phase-title">IV. ${isAOS?'Ward':'Feel No Pain'}</div>
+	  <div class="phase-info">Damage save on ${fnp}+ ${mortalCount &&isAOS?` | ${mortalCount} mortals(s) bypass saves`:''} | ${unsaved} total damage to save</div>
+      ${fnpRolls.length>0
+        ? `<div class="dice-tray">${fnpRolls.map(r=>die(r,r>=fnp?'hit':'fail')).join('')}</div>`
+        : `<p class="phase-info">No damage to save</p>`}
+      <div class="stat-row" style="margin-top:.5rem">
+        <span class="stat-label">Damage Instances</span>
+        <span class="stat-val">${total}</span>
+      </div>
+    </div>`;
+  }
+
+  
+
+  // Total
+  html += `<div class="dmg-total">
+    <div class="dmg-num">${total}</div>
+    <div class="dmg-label">Total Damage</div>
+  </div>`;
+
+  const out = document.getElementById('cResults');
+  out.innerHTML = html;
+  out.classList.remove('hidden');
+  out.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// Enter key triggers roll in focused panel
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return;
+  const el = document.activeElement;
+  if(!el) return;
+  const panel = el.closest('.panel');
+  if(!panel) return;
+  const btn = panel.querySelector('.btn');
+  if(btn) btn.click();
+});
+</script>
+</body>
+</html>
